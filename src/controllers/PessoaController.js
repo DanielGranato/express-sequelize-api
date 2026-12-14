@@ -1,17 +1,15 @@
-// index.js de models devolve um objeto com todos os models (database.Pessoa, ...)
-const database = require('../models');
+const Controller = require('./Controller');
+const PessoaServices = require('../services/PessoaServices');
 
-class PessoaController {
-  // Lista todas as pessoas da tabela "pessoas"
-  static async pegaTodasAsPessoas(req, res) {
-    try {
-      // findAll() equivale a "SELECT * FROM pessoas"
-      const listaDePessoas = await database.Pessoa.findAll();
-      return res.status(200).json(listaDePessoas);
-    } catch (erro) {
-      return res.status(500).json({ erro: erro.message });
-    }
+const pessoaServices = new PessoaServices();
+
+class PessoaController extends Controller {
+  constructor() {
+    // Entrega o service de pessoa ao controller genérico
+    super(pessoaServices);
   }
+
+  // Métodos específicos de Pessoa entram aqui
 }
 
 module.exports = PessoaController;
