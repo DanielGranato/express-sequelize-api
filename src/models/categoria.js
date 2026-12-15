@@ -10,7 +10,11 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      // Uma categoria tem muitos cursos.
+      // cursos.categoria_id guarda o id da categoria.
+      Categoria.hasMany(models.Curso, {
+        foreignKey: 'categoria_id',
+      });
     }
   }
   Categoria.init({

@@ -10,7 +10,15 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      // Uma matrícula pertence a uma pessoa (o estudante).
+      Matricula.belongsTo(models.Pessoa, {
+        foreignKey: 'estudante_id',
+        as: 'estudante',
+      });
+      // Uma matrícula pertence a um curso.
+      Matricula.belongsTo(models.Curso, {
+        foreignKey: 'curso_id',
+      });
     }
   }
   Matricula.init({
