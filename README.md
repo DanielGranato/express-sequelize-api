@@ -132,10 +132,18 @@ Nested routes:
 |---|---|---|
 | GET | `/pessoas/:estudante_id/matriculas` | lists the student's confirmed enrollments (`status: 'matriculado'`) |
 | GET | `/pessoas/:estudante_id/matriculas/todos` | lists all the student's enrollments, any status |
+| GET | `/pessoas/:estudante_id/matriculas/confirmadas` | confirmed enrollments with the total: `{ count, rows }` (latest first, 2 per page) |
 | GET | `/pessoas/:estudante_id/matriculas/:id` | one enrollment (must belong to that student) |
 | POST | `/pessoas/:estudante_id/matriculas` | enrolls the student (`estudante_id` comes from the URL) |
 | PUT | `/pessoas/:estudante_id/matriculas/:id` | updates an enrollment (must belong to that student) |
 | DELETE | `/pessoas/:estudante_id/matriculas/:id` | deletes an enrollment (soft delete) |
+
+Other routes:
+
+| Method | Route | What it does |
+|---|---|---|
+| GET | `/cursos?data_inicial=YYYY-MM-DD&data_final=YYYY-MM-DD` | lists courses by start date range (both filters are optional) |
+| GET | `/pessoas/matriculas/lotadas` | courses that reached the enrollment limit, as `[{ curso_id, count }]` (limit: 2) |
 
 `GET /pessoas/todos` lists all people, active and inactive. The plain `GET /pessoas` returns only active ones.
 
@@ -150,9 +158,9 @@ Course 2 starts from this foundation and adds rules requested by a "client". The
 | 1 | People and other records must not be permanently deleted | soft delete (`paranoid` + `deletedAt`) | done (lesson 1) |
 | 2 | The people list shows only active users | `defaultScope` and `scopes` | done (lesson 2) |
 | 3 | Validate email and other data on the back end | `validate` in the models | done (lesson 2) |
-| 4 | Query a student's confirmed enrollments | association `scope` and `findAndCountAll` | in progress (scope: lesson 3) |
-| 5 | Query courses by date range | `Op.gte` and `Op.lte` | to do |
-| 6 | Find out which courses are full | `group`, `having` and counting | to do |
+| 4 | Query a student's confirmed enrollments | association `scope` and `findAndCountAll` | done (lessons 3 and 4) |
+| 5 | Query courses by date range | `Op.gte` and `Op.lte` | done (lesson 4) |
+| 6 | Find out which courses are full | `group`, `having` and counting | in progress (lesson 4) |
 | 7 | Deactivating a student cancels their enrollments | transaction | to do |
 
 ### What changed in lesson 1
@@ -174,8 +182,16 @@ Course 2 starts from this foundation and adds rules requested by a "client". The
 - **Routes with several params:** `Controller.pegaUm` and `Controller.atualiza` now build the `where` from all route params, converted to numbers by [conversorDeStringHelper.js](src/utils/conversorDeStringHelper.js). So `PUT /pessoas/2/matriculas/1` only updates enrollment 1 if it belongs to student 2.
 - `Services` gained `pegaUmRegistro(where)`, and `atualizaRegistro` now takes a `where` instead of an `id`.
 
+### What changed in lesson 4
+
+- **Filter by date range:** `GET /cursos` accepts `data_inicial` and `data_final`. The controller builds a `where` with `Op.gte` and `Op.lte`, and `Services.pegaTodosOsRegistros` now accepts an optional `where`.
+- **`findAndCountAll`:** the new `Services.pegaEContaRegistros(options)` returns `{ count, rows }` (total and page). It is used by the confirmed-enrollments route, with `limit` and `order`.
+- **Full courses:** counts confirmed enrollments per course with `group` and `having` and lists the courses that reached the limit (2, fixed in the controller).
+
 ### Things to keep in mind
 
+- An invalid date in `GET /cursos` (for example `?data_inicial=abc`) is not rejected: it returns 200 with an empty list and a deprecation warning in the console.
+- The page size (2) of the confirmed-enrollments route and the course limit (2) are fixed numbers in the code.
 - `DELETE /pessoas/:estudante_id/matriculas/:id` only uses the `id`: it deletes the enrollment even if it belongs to another student. `GET` and `PUT` already check both ids.
 
 - With soft delete, the foreign keys' `onDelete: 'RESTRICT'` is no longer triggered, because nothing is really deleted. It is possible to (logically) delete a teacher who still has courses.

@@ -9,8 +9,9 @@ class Services {
   }
 
   // Busca todos os registros do model (SELECT * FROM tabela)
-  async pegaTodosOsRegistros() {
-    return database[this.model].findAll();
+  // O where é opcional: sem ele, traz tudo.
+  async pegaTodosOsRegistros(where = {}) {
+    return database[this.model].findAll({ where: { ...where } });
   }
 
   // Busca todos os registros aplicando um escopo definido no model
@@ -27,6 +28,12 @@ class Services {
   // Busca um registro por qualquer condição (ex.: { id: 1, estudante_id: 2 })
   async pegaUmRegistro(where) {
     return database[this.model].findOne({ where: { ...where } });
+  }
+
+  // Busca e conta ao mesmo tempo: devolve { count, rows }.
+  // Aceita as opções do findAndCountAll (where, limit, order, group...).
+  async pegaEContaRegistros(options) {
+    return database[this.model].findAndCountAll({ ...options });
   }
 
   // Cria um registro novo (INSERT) e devolve o registro criado
