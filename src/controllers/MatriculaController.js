@@ -9,7 +9,18 @@ class MatriculaController extends Controller {
     super(matriculaServices);
   }
 
-  // Métodos específicos de Matricula entram aqui
+  // POST /pessoas/:estudanteId/matriculas -> matricula o estudante da URL
+  // O estudante_id vem da rota, não do corpo da requisição.
+  async criaParaEstudante(req, res) {
+    const { estudanteId } = req.params;
+    const dadosDaMatricula = { ...req.body, estudante_id: Number(estudanteId) };
+    try {
+      const novaMatricula = await matriculaServices.criaRegistro(dadosDaMatricula);
+      return res.status(201).json(novaMatricula);
+    } catch (erro) {
+      return res.status(500).json({ erro: erro.message });
+    }
+  }
 }
 
 module.exports = MatriculaController;
