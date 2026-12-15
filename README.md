@@ -1,0 +1,167 @@
+# Express + Sequelize + SQLite API
+
+REST API for a course platform, built in two study stages:
+
+1. **Course 1 — API with Node.js, Express and Sequelize:** the project foundation (models, migrations, seeders, associations, services and controllers).
+2. **Course 2 — Sequelize II:** the evolution of the API with new business rules (in progress, on the `feat/sequelize-ii` branch).
+
+The project follows the Alura course material lesson by lesson, with a few adaptations (described in the sections below).
+
+## Tech stack
+
+- Node.js (CommonJS)
+- Express
+- Sequelize + sequelize-cli
+- SQLite
+
+## Getting started
+
+```bash
+npm install
+
+# create the tables
+npx sequelize-cli db:migrate
+
+# populate the database (people, categories, courses and enrollments)
+npx sequelize-cli db:seed:all
+
+# start the server at http://localhost:3000
+npm run dev
+```
+
+The database file (`*.sqlite`) is not tracked by Git. Anyone cloning the project must run `db:migrate` and `db:seed:all` to recreate it.
+
+Useful commands:
+
+| Command | What it does |
+|---|---|
+| `npx sequelize-cli db:migrate:undo` | reverts the last migration |
+| `npx sequelize-cli db:seed --seed <file>` | runs a single seeder |
+| `npx sequelize-cli db:seed:undo:all` | reverts all seeders (deletes the data) |
+
+> `db:seed:all` has no protection against repetition: running it twice duplicates the records. To start over, undo the seeders first.
+
+## Data model
+
+See [arquivos-base/entidades.png](arquivos-base/entidades.png).
+
+- **pessoas** (people): `nome`, `email`, `cpf`, `ativo`, `role` (student or teacher)
+- **categorias** (categories): `titulo`
+- **cursos** (courses): `titulo`, `descricao`, `data_inicio`, `categoria_id`, `docente_id`
+- **matriculas** (enrollments): `status`, `estudante_id`, `curso_id`
+
+Relationships:
+
+- a category has many courses;
+- a person (teacher) teaches many courses;
+- a person (student) has many enrollments;
+- a course has many enrollments.
+
+Foreign keys are required and use `onDelete: 'RESTRICT'`.
+
+## Folder structure
+
+```
+src/
+├── app.js                  # creates the Express app and registers the routes
+├── routes/                 # routes (index.js registers all of them)
+├── controllers/            # receive the request and send the response
+├── services/               # data access, using the models
+└── database/
+    ├── config/             # config.json (connection per environment)
+    ├── migrations/         # table creation and changes
+    ├── models/             # Sequelize models + associations
+    ├── seeders/            # initial data
+    └── storage/            # SQLite database file (not tracked by Git)
+arquivos-base/              # course material (diagram, base seeders, requirements)
+```
+
+The `src/database/` folder came from the course 2 refactor. In course 1, config, migrations, models and seeders lived directly under `src/`. The `.sequelizerc` file tells sequelize-cli where each folder is.
+
+## Layered architecture
+
+Each layer talks only to its neighbor:
+
+```
+route → controller → service → model → database
+```
+
+- **Route:** maps a URL to a controller method.
+- **Controller:** reads `req.params` and `req.body`, calls the service and responds with the status code and JSON.
+- **Service:** the only layer that uses the models (`database.Pessoa`, etc.).
+- **Model:** talks to the table.
+
+### Generic classes (inheritance)
+
+The CRUD is written only once, in the parent classes:
+
+- [Services.js](src/services/Services.js): receives the model name in its constructor and implements `pegaTodosOsRegistros`, `pegaUmRegistroPorId`, `criaRegistro`, `atualizaRegistro` and `excluiRegistro`.
+- [Controller.js](src/controllers/Controller.js): receives the service in its constructor and implements `pegaTodos`, `pegaUmPorId`, `criaNovo`, `atualiza` and `exclui`.
+
+Each entity has a small child class that only tells the parent which model or service to use:
+
+```js
+class CursoServices extends Services {
+  constructor() { super('Curso'); }
+}
+```
+
+An entity-specific method (for example, a student's enrollments) goes into the child class.
+
+### Sequelize mixins
+
+When you define an association with an alias, Sequelize creates methods on the instances. With `Pessoa.hasMany(models.Matricula, { as: 'matriculas' })`, the method `estudante.getMatriculas()` exists without anyone writing it. It powers the nested enrollment routes.
+
+## Routes
+
+Each resource has a full CRUD:
+
+| Method | Route |
+|---|---|
+| GET | `/resource` |
+| GET | `/resource/:id` |
+| POST | `/resource` |
+| PUT | `/resource/:id` |
+| DELETE | `/resource/:id` |
+
+Resources: `pessoas`, `categorias`, `cursos` and `matriculas`.
+
+Nested routes:
+
+| Method | Route | What it does |
+|---|---|---|
+| GET | `/pessoas/:estudanteId/matriculas` | lists the student's enrollments |
+| POST | `/pessoas/:estudanteId/matriculas` | enrolls the student (`estudante_id` comes from the URL) |
+
+Responses: 200 on success, 201 on creation, 404 when the id does not exist and 500 on error.
+
+## Evolution: from course 1 to course 2
+
+Course 2 starts from this foundation and adds rules requested by a "client". The requirements are in [arquivos-base/requisitos.md](arquivos-base/requisitos.md).
+
+| # | Requirement | Sequelize feature | Status |
+|---|---|---|---|
+| 1 | People and other records must not be permanently deleted | soft delete (`paranoid` + `deletedAt`) | done (lesson 1) |
+| 2 | The people list shows only active users | `defaultScope` and `scopes` | to do |
+| 3 | Validate email and other data on the back end | `validate` in the models | to do |
+| 4 | Query a student's confirmed enrollments | association `scope` and `findAndCountAll` | to do |
+| 5 | Query courses by date range | `Op.gte` and `Op.lte` | to do |
+| 6 | Find out which courses are full | `group`, `having` and counting | to do |
+| 7 | Deactivating a student cancels their enrollments | transaction | to do |
+
+### What changed in lesson 1
+
+- **`src/database/` folder:** config, migrations, models, seeders and the database file were gathered in one place, and `.sequelizerc` was updated.
+- **Soft delete:** four `addcolumn-*` migrations add `deletedAt`, and the four models got `paranoid: true`. `DELETE` now fills `deletedAt` instead of removing the row, and queries ignore the "deleted" records.
+- **`matriculas` table:** renamed to the plural, like the others.
+
+### Things to keep in mind
+
+- With soft delete, the foreign keys' `onDelete: 'RESTRICT'` is no longer triggered, because nothing is really deleted. It is possible to (logically) delete a teacher who still has courses.
+- Some parts of the course material are simplified, such as CPF validation, which only checks the length. They will be improved when they appear in the lessons.
+
+### Ideas for later
+
+- Unique `email` and `cpf`, to prevent duplicates.
+- Clearer error responses (400 and 409 instead of 500).
+- Seeders that can run more than once without duplicating data.
