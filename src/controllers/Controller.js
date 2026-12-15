@@ -1,3 +1,5 @@
+const converteIds = require('../utils/conversorDeStringHelper');
+
 // Controller genérico: recebe o service da entidade e serve para qualquer model.
 class Controller {
   constructor(entidadeService) {
@@ -28,6 +30,22 @@ class Controller {
     }
   }
 
+  // GET com vários params na rota (ex.: /pessoas/:estudante_id/matriculas/:id)
+  // Todos os params viram condições do where, então o registro precisa
+  // bater com o estudante E com o id.
+  async pegaUm(req, res) {
+    const where = converteIds({ ...req.params });
+    try {
+      const umRegistro = await this.entidadeService.pegaUmRegistro(where);
+      if (!umRegistro) {
+        return res.status(404).json({ mensagem: 'Registro não encontrado' });
+      }
+      return res.status(200).json(umRegistro);
+    } catch (erro) {
+      return res.status(500).json({ erro: erro.message });
+    }
+  }
+
   // POST /entidade -> cria um registro com os dados do corpo da requisição
   async criaNovo(req, res) {
     const dadosParaCriacao = req.body;
@@ -40,13 +58,14 @@ class Controller {
   }
 
   // PUT /entidade/:id -> atualiza um registro
+  // Os params da rota (id, estudante_id...) formam o where do update.
   async atualiza(req, res) {
-    const { id } = req.params;
+    const where = converteIds({ ...req.params });
     const dadosAtualizados = req.body;
     try {
       const foiAtualizado = await this.entidadeService.atualizaRegistro(
         dadosAtualizados,
-        Number(id),
+        where,
       );
       if (!foiAtualizado) {
         return res.status(404).json({ mensagem: 'Registro não encontrado' });

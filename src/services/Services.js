@@ -24,17 +24,22 @@ class Services {
     return database[this.model].findByPk(id);
   }
 
+  // Busca um registro por qualquer condição (ex.: { id: 1, estudante_id: 2 })
+  async pegaUmRegistro(where) {
+    return database[this.model].findOne({ where: { ...where } });
+  }
+
   // Cria um registro novo (INSERT) e devolve o registro criado
   async criaRegistro(dadosDoRegistro) {
     return database[this.model].create(dadosDoRegistro);
   }
 
-  // Atualiza o registro com o id informado (UPDATE ... WHERE id)
+  // Atualiza os registros que atendem ao where (UPDATE ... WHERE ...)
   // Devolve true se algum registro foi alterado, false se o id não existe
-  async atualizaRegistro(dadosAtualizados, id) {
+  async atualizaRegistro(dadosAtualizados, where) {
     const [quantidadeAtualizada] = await database[this.model].update(
       dadosAtualizados,
-      { where: { id } },
+      { where: { ...where } },
     );
     return quantidadeAtualizada > 0;
   }

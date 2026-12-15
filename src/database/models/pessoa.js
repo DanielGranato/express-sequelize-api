@@ -20,9 +20,18 @@ module.exports = (sequelize, DataTypes) => {
       });
       // Uma pessoa (estudante) tem muitas matrículas.
       // matricula.estudante_id guarda o id da pessoa.
+      // Esta versão traz só as matrículas confirmadas (scope).
+      // Mixin gerado: getAulasMatriculadas()
       Pessoa.hasMany(models.Matricula, {
         foreignKey: 'estudante_id',
-        as: 'matriculas',
+        scope: { status: 'matriculado' },
+        as: 'aulasMatriculadas',
+      });
+      // Mesma relação, sem filtro: traz todas as matrículas.
+      // Mixin gerado: getTodasAsMatriculas()
+      Pessoa.hasMany(models.Matricula, {
+        foreignKey: 'estudante_id',
+        as: 'todasAsMatriculas',
       });
     }
   }

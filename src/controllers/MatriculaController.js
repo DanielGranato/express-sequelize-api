@@ -9,11 +9,11 @@ class MatriculaController extends Controller {
     super(matriculaServices);
   }
 
-  // POST /pessoas/:estudanteId/matriculas -> matricula o estudante da URL
+  // POST /pessoas/:estudante_id/matriculas -> matricula o estudante da URL
   // O estudante_id vem da rota, não do corpo da requisição.
   async criaParaEstudante(req, res) {
-    const { estudanteId } = req.params;
-    const dadosDaMatricula = { ...req.body, estudante_id: Number(estudanteId) };
+    const { estudante_id } = req.params;
+    const dadosDaMatricula = { ...req.body, estudante_id: Number(estudante_id) };
     try {
       const novaMatricula = await matriculaServices.criaRegistro(dadosDaMatricula);
       return res.status(201).json(novaMatricula);

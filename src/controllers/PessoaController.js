@@ -19,12 +19,28 @@ class PessoaController extends Controller {
     }
   }
 
-  // GET /pessoas/:estudanteId/matriculas -> matrículas de um estudante
-  async pegaMatriculas(req, res) {
-    const { estudanteId } = req.params;
+  // GET /pessoas/:estudante_id/matriculas -> matrículas confirmadas
+  async pegaMatriculasAtivas(req, res) {
+    const { estudante_id } = req.params;
     try {
-      const listaMatriculas = await pessoaServices.pegaMatriculasPorEstudante(
-        Number(estudanteId),
+      const listaMatriculas = await pessoaServices.pegaMatriculasAtivasPorEstudante(
+        Number(estudante_id),
+      );
+      if (!listaMatriculas) {
+        return res.status(404).json({ mensagem: 'Registro não encontrado' });
+      }
+      return res.status(200).json(listaMatriculas);
+    } catch (erro) {
+      return res.status(500).json({ erro: erro.message });
+    }
+  }
+
+  // GET /pessoas/:estudante_id/matriculas/todos -> todas as matrículas
+  async pegaTodasAsMatriculas(req, res) {
+    const { estudante_id } = req.params;
+    try {
+      const listaMatriculas = await pessoaServices.pegaTodasAsMatriculasPorEstudante(
+        Number(estudante_id),
       );
       if (!listaMatriculas) {
         return res.status(404).json({ mensagem: 'Registro não encontrado' });

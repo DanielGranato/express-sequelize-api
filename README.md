@@ -110,7 +110,7 @@ An entity-specific method (for example, a student's enrollments) goes into the c
 
 ### Sequelize mixins
 
-When you define an association with an alias, Sequelize creates methods on the instances. With `Pessoa.hasMany(models.Matricula, { as: 'matriculas' })`, the method `estudante.getMatriculas()` exists without anyone writing it. It powers the nested enrollment routes.
+When you define an association with an alias, Sequelize creates methods on the instances. With `Pessoa.hasMany(models.Matricula, { as: 'aulasMatriculadas' })`, the method `estudante.getAulasMatriculadas()` exists without anyone writing it. It powers the nested enrollment routes.
 
 ## Routes
 
@@ -130,8 +130,14 @@ Nested routes:
 
 | Method | Route | What it does |
 |---|---|---|
-| GET | `/pessoas/:estudanteId/matriculas` | lists the student's enrollments |
-| POST | `/pessoas/:estudanteId/matriculas` | enrolls the student (`estudante_id` comes from the URL) |
+| GET | `/pessoas/:estudante_id/matriculas` | lists the student's confirmed enrollments (`status: 'matriculado'`) |
+| GET | `/pessoas/:estudante_id/matriculas/todos` | lists all the student's enrollments, any status |
+| GET | `/pessoas/:estudante_id/matriculas/:id` | one enrollment (must belong to that student) |
+| POST | `/pessoas/:estudante_id/matriculas` | enrolls the student (`estudante_id` comes from the URL) |
+| PUT | `/pessoas/:estudante_id/matriculas/:id` | updates an enrollment (must belong to that student) |
+| DELETE | `/pessoas/:estudante_id/matriculas/:id` | deletes an enrollment (soft delete) |
+
+`GET /pessoas/todos` lists all people, active and inactive. The plain `GET /pessoas` returns only active ones.
 
 Responses: 200 on success, 201 on creation, 404 when the id does not exist and 500 on error.
 
@@ -144,7 +150,7 @@ Course 2 starts from this foundation and adds rules requested by a "client". The
 | 1 | People and other records must not be permanently deleted | soft delete (`paranoid` + `deletedAt`) | done (lesson 1) |
 | 2 | The people list shows only active users | `defaultScope` and `scopes` | done (lesson 2) |
 | 3 | Validate email and other data on the back end | `validate` in the models | done (lesson 2) |
-| 4 | Query a student's confirmed enrollments | association `scope` and `findAndCountAll` | to do |
+| 4 | Query a student's confirmed enrollments | association `scope` and `findAndCountAll` | in progress (scope: lesson 3) |
 | 5 | Query courses by date range | `Op.gte` and `Op.lte` | to do |
 | 6 | Find out which courses are full | `group`, `having` and counting | to do |
 | 7 | Deactivating a student cancels their enrollments | transaction | to do |
@@ -161,7 +167,16 @@ Course 2 starts from this foundation and adds rules requested by a "client". The
 - **Model validations:** `nome` must have 3 to 30 characters, `email` must be a valid email, and `cpf` goes through a custom validator ([validaCpfHelper.js](src/utils/validaCpfHelper.js)). Invalid data is rejected before reaching the database.
 - **Side effect of the default scope:** an inactive person is also not found by `GET /pessoas/:id` (404), and does not appear in `include` queries.
 
+### What changed in lesson 3
+
+- **Two associations for the same relationship:** `Pessoa` now has `aulasMatriculadas` (with `scope: { status: 'matriculado' }`, so only confirmed enrollments) and `todasAsMatriculas` (no filter). Each one generates its own mixin: `getAulasMatriculadas()` and `getTodasAsMatriculas()`. This replaced the single `matriculas` alias.
+- **Full CRUD for a student's enrollments:** new nested routes to read, update and delete one enrollment.
+- **Routes with several params:** `Controller.pegaUm` and `Controller.atualiza` now build the `where` from all route params, converted to numbers by [conversorDeStringHelper.js](src/utils/conversorDeStringHelper.js). So `PUT /pessoas/2/matriculas/1` only updates enrollment 1 if it belongs to student 2.
+- `Services` gained `pegaUmRegistro(where)`, and `atualizaRegistro` now takes a `where` instead of an `id`.
+
 ### Things to keep in mind
+
+- `DELETE /pessoas/:estudante_id/matriculas/:id` only uses the `id`: it deletes the enrollment even if it belongs to another student. `GET` and `PUT` already check both ids.
 
 - With soft delete, the foreign keys' `onDelete: 'RESTRICT'` is no longer triggered, because nothing is really deleted. It is possible to (logically) delete a teacher who still has courses.
 - Some parts of the course material are simplified, such as CPF validation, which only checks the length (11 characters). They will be improved when they appear in the lessons.

@@ -11,17 +11,27 @@ class PessoaServices extends Services {
     return super.pegaRegistrosPorEscopo('todosOsRegistros');
   }
 
-  // Devolve as matrículas de um estudante, ou null se a pessoa não existir.
-  async pegaMatriculasPorEstudante(id) {
+  // Matrículas confirmadas ('matriculado') de um estudante.
+  // Devolve null se a pessoa não existir.
+  async pegaMatriculasAtivasPorEstudante(id) {
     const estudante = await super.pegaUmRegistroPorId(id);
     if (!estudante) {
       return null;
     }
-    // MIXIN: getMatriculas() não foi escrito por nós. O Sequelize o criou
-    // porque, em models/pessoa.js, definimos
-    //   Pessoa.hasMany(models.Matricula, { as: 'matriculas', ... })
-    // O nome vem do alias: "get" + "Matriculas".
-    return estudante.getMatriculas();
+    // MIXIN: getAulasMatriculadas() não foi escrito por nós. O Sequelize o criou
+    // a partir do alias 'aulasMatriculadas' em models/pessoa.js ("get" + alias),
+    // já com o filtro status = 'matriculado' da associação.
+    return estudante.getAulasMatriculadas();
+  }
+
+  // Todas as matrículas de um estudante, de qualquer status.
+  async pegaTodasAsMatriculasPorEstudante(id) {
+    const estudante = await super.pegaUmRegistroPorId(id);
+    if (!estudante) {
+      return null;
+    }
+    // MIXIN: getTodasAsMatriculas(), do alias 'todasAsMatriculas'.
+    return estudante.getTodasAsMatriculas();
   }
 }
 
