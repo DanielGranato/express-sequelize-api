@@ -1,6 +1,6 @@
 // Service genérico: serve para qualquer model.
 // Cada service específico diz, no construtor, qual model usar.
-const database = require('../models');
+const database = require('../database/models');
 
 class Services {
   constructor(nomeDoModel) {

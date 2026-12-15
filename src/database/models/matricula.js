@@ -26,7 +26,8 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'Matricula',
-    tableName: 'matricula',
+    tableName: 'matriculas',
+    paranoid: true,
   });
   return Matricula;
 };
