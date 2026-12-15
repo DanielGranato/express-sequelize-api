@@ -10,6 +10,8 @@ const router = Router();
 
 // As arrow functions mantêm o "this" do controller dentro dos métodos
 router.get('/pessoas', (req, res) => pessoaController.pegaTodos(req, res));
+// /pessoas/todos precisa vir antes de /pessoas/:id, senão "todos" seria lido como id
+router.get('/pessoas/todos', (req, res) => pessoaController.pegaTodasAsPessoas(req, res));
 router.get('/pessoas/:id', (req, res) => pessoaController.pegaUmPorId(req, res));
 router.post('/pessoas', (req, res) => pessoaController.criaNovo(req, res));
 router.put('/pessoas/:id', (req, res) => pessoaController.atualiza(req, res));

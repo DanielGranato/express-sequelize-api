@@ -6,6 +6,11 @@ class PessoaServices extends Services {
     super('Pessoa');
   }
 
+  // Lista todas as pessoas, ativas e inativas (ignora o defaultScope)
+  async pegaPessoasEscopoTodos() {
+    return super.pegaRegistrosPorEscopo('todosOsRegistros');
+  }
+
   // Devolve as matrículas de um estudante, ou null se a pessoa não existir.
   async pegaMatriculasPorEstudante(id) {
     const estudante = await super.pegaUmRegistroPorId(id);

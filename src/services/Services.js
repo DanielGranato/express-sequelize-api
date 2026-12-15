@@ -13,6 +13,12 @@ class Services {
     return database[this.model].findAll();
   }
 
+  // Busca todos os registros aplicando um escopo definido no model
+  // (ex.: 'todosOsRegistros' em Pessoa)
+  async pegaRegistrosPorEscopo(escopo) {
+    return database[this.model].scope(escopo).findAll();
+  }
+
   // Busca um registro pela chave primária; devolve null se não existir
   async pegaUmRegistroPorId(id) {
     return database[this.model].findByPk(id);

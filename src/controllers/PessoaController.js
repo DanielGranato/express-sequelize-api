@@ -9,6 +9,16 @@ class PessoaController extends Controller {
     super(pessoaServices);
   }
 
+  // GET /pessoas/todos -> todas as pessoas, ativas e inativas
+  async pegaTodasAsPessoas(req, res) {
+    try {
+      const listaTodasAsPessoas = await pessoaServices.pegaPessoasEscopoTodos();
+      return res.status(200).json(listaTodasAsPessoas);
+    } catch (erro) {
+      return res.status(500).json({ erro: erro.message });
+    }
+  }
+
   // GET /pessoas/:estudanteId/matriculas -> matrículas de um estudante
   async pegaMatriculas(req, res) {
     const { estudanteId } = req.params;

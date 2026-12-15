@@ -142,8 +142,8 @@ Course 2 starts from this foundation and adds rules requested by a "client". The
 | # | Requirement | Sequelize feature | Status |
 |---|---|---|---|
 | 1 | People and other records must not be permanently deleted | soft delete (`paranoid` + `deletedAt`) | done (lesson 1) |
-| 2 | The people list shows only active users | `defaultScope` and `scopes` | to do |
-| 3 | Validate email and other data on the back end | `validate` in the models | to do |
+| 2 | The people list shows only active users | `defaultScope` and `scopes` | done (lesson 2) |
+| 3 | Validate email and other data on the back end | `validate` in the models | done (lesson 2) |
 | 4 | Query a student's confirmed enrollments | association `scope` and `findAndCountAll` | to do |
 | 5 | Query courses by date range | `Op.gte` and `Op.lte` | to do |
 | 6 | Find out which courses are full | `group`, `having` and counting | to do |
@@ -155,10 +155,16 @@ Course 2 starts from this foundation and adds rules requested by a "client". The
 - **Soft delete:** four `addcolumn-*` migrations add `deletedAt`, and the four models got `paranoid: true`. `DELETE` now fills `deletedAt` instead of removing the row, and queries ignore the "deleted" records.
 - **`matriculas` table:** renamed to the plural, like the others.
 
+### What changed in lesson 2
+
+- **Scopes:** `Pessoa` now has a `defaultScope` (`ativo: true`), so every query returns only active people. A named scope, `todosOsRegistros`, removes that filter. It is used by the new `GET /pessoas/todos` route (placed before `/pessoas/:id` so "todos" is not read as an id).
+- **Model validations:** `nome` must have 3 to 30 characters, `email` must be a valid email, and `cpf` goes through a custom validator ([validaCpfHelper.js](src/utils/validaCpfHelper.js)). Invalid data is rejected before reaching the database.
+- **Side effect of the default scope:** an inactive person is also not found by `GET /pessoas/:id` (404), and does not appear in `include` queries.
+
 ### Things to keep in mind
 
 - With soft delete, the foreign keys' `onDelete: 'RESTRICT'` is no longer triggered, because nothing is really deleted. It is possible to (logically) delete a teacher who still has courses.
-- Some parts of the course material are simplified, such as CPF validation, which only checks the length. They will be improved when they appear in the lessons.
+- Some parts of the course material are simplified, such as CPF validation, which only checks the length (11 characters). They will be improved when they appear in the lessons.
 
 ### Ideas for later
 
