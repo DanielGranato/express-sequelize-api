@@ -4,7 +4,7 @@
 module.exports = {
   async up (queryInterface, Sequelize) {
     // Matrículas precisam de pessoas (estudante) e cursos já existentes
-    await queryInterface.bulkInsert('matricula', [
+    await queryInterface.bulkInsert('matriculas', [
       {
         estudante_id: 1,
         curso_id: 1,
@@ -37,6 +37,6 @@ module.exports = {
   },
 
   async down (queryInterface, Sequelize) {
-    await queryInterface.bulkDelete('matricula', null, {});
+    await queryInterface.bulkDelete('matriculas', null, {});
   }
 };

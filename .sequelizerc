@@ -1,9 +1,9 @@
 const path = require('path');
 
-// Diz ao sequelize-cli onde ficam as pastas (tudo dentro de src/)
+// Diz ao sequelize-cli onde ficam as pastas (tudo dentro de src/database/)
 module.exports = {
-  config: path.resolve('src', 'config', 'config.json'),
-  'models-path': path.resolve('src', 'models'),
-  'migrations-path': path.resolve('src', 'migrations'),
-  'seeders-path': path.resolve('src', 'seeders'),
+  config: path.resolve('src', 'database', 'config', 'config.json'),
+  'models-path': path.resolve('src', 'database', 'models'),
+  'migrations-path': path.resolve('src', 'database', 'migrations'),
+  'seeders-path': path.resolve('src', 'database', 'seeders'),
 };
