@@ -143,6 +143,7 @@ Other routes:
 | Method | Route | What it does |
 |---|---|---|
 | GET | `/cursos?data_inicial=YYYY-MM-DD&data_final=YYYY-MM-DD` | lists courses by start date range (both filters are optional) |
+| PUT | `/pessoas/:estudante_id/cancela` | deactivates the student and cancels all their enrollments (one transaction) |
 | GET | `/pessoas/matriculas/lotadas` | courses that reached the enrollment limit, as `[{ curso_id, count }]` (limit: 2) |
 
 `GET /pessoas/todos` lists all people, active and inactive. The plain `GET /pessoas` returns only active ones.
@@ -160,8 +161,8 @@ Course 2 starts from this foundation and adds rules requested by a "client". The
 | 3 | Validate email and other data on the back end | `validate` in the models | done (lesson 2) |
 | 4 | Query a student's confirmed enrollments | association `scope` and `findAndCountAll` | done (lessons 3 and 4) |
 | 5 | Query courses by date range | `Op.gte` and `Op.lte` | done (lesson 4) |
-| 6 | Find out which courses are full | `group`, `having` and counting | in progress (lesson 4) |
-| 7 | Deactivating a student cancels their enrollments | transaction | to do |
+| 6 | Find out which courses are full | `group`, `having` and counting | done (lesson 4) |
+| 7 | Deactivating a student cancels their enrollments | transaction | done (lesson 5) |
 
 ### What changed in lesson 1
 
@@ -188,7 +189,16 @@ Course 2 starts from this foundation and adds rules requested by a "client". The
 - **`findAndCountAll`:** the new `Services.pegaEContaRegistros(options)` returns `{ count, rows }` (total and page). It is used by the confirmed-enrollments route, with `limit` and `order`.
 - **Full courses:** counts confirmed enrollments per course with `group` and `having` and lists the courses that reached the limit (2, fixed in the controller).
 
+### What changed in lesson 5
+
+- **Transaction:** `PUT /pessoas/:estudante_id/cancela` sets `ativo: false` on the student and `status: 'cancelado'` on all their enrollments. Both updates run inside `sequelize.transaction(...)` ([PessoaServices.js](src/services/PessoaServices.js)): if the second one fails, the first is rolled back, so the data never ends up half-changed.
+- `Services.atualizaRegistro` accepts an optional third parameter, the transaction, which is passed to the `update`.
+- `PessoaServices` now holds a `Services('Matricula')` to change enrollments together with the person.
+- With this, all 7 client requirements are done.
+
 ### Things to keep in mind
+
+- Because of the default scope (`ativo: true`), an inactive person cannot be updated: `PUT /pessoas/:id` with `{ "ativo": true }` returns 404, so there is no way to reactivate a student through the API yet.
 
 - An invalid date in `GET /cursos` (for example `?data_inicial=abc`) is not rejected: it returns 200 with an empty list and a deprecation warning in the console.
 - The page size (2) of the confirmed-enrollments route and the course limit (2) are fixed numbers in the code.

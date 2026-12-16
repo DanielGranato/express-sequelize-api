@@ -19,6 +19,25 @@ class PessoaController extends Controller {
     }
   }
 
+  // PUT /pessoas/:estudante_id/cancela -> desativa o estudante e
+  // cancela todas as matrículas dele
+  async cancelaRegistroEstudante(req, res) {
+    const { estudante_id } = req.params;
+    try {
+      const cancelou = await pessoaServices.cancelaPessoaEMatriculas(
+        Number(estudante_id),
+      );
+      if (!cancelou) {
+        return res.status(404).json({ mensagem: 'Registro não encontrado' });
+      }
+      return res.status(200).json({
+        mensagem: `matrículas ref. estudante ${estudante_id} canceladas`,
+      });
+    } catch (erro) {
+      return res.status(500).json({ erro: erro.message });
+    }
+  }
+
   // GET /pessoas/:estudante_id/matriculas -> matrículas confirmadas
   async pegaMatriculasAtivas(req, res) {
     const { estudante_id } = req.params;
